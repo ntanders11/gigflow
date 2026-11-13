@@ -10,7 +10,9 @@ import { createClient } from "@/lib/supabase/server";
 // in the URL and the visitor is never actually logged in.
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const next = request.nextUrl.searchParams.get("next") ?? "/login";
+  // Only ever redirect to a path on this site, never to another address.
+  const requestedNext = request.nextUrl.searchParams.get("next") ?? "/login";
+  const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/login";
 
   if (code) {
     const supabase = await createClient();
@@ -18,6 +20,14 @@ export async function GET(request: NextRequest) {
     if (!error) {
       return NextResponse.redirect(new URL(next, request.url));
     }
+  }
+
+  // A reset link that can't be used (expired, already opened, or opened on a
+  // different device) gets its own explanation instead of the signup one.
+  if (next.startsWith("/reset-password")) {
+    const resetUrl = new URL("/forgot-password", request.url);
+    resetUrl.searchParams.set("error", "link_failed");
+    return NextResponse.redirect(resetUrl);
   }
 
   const url = new URL("/login", request.url);

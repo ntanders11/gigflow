@@ -1,5 +1,8 @@
 # StageReach Changelog
 
+## 2026-11-13
+- [Feature] "Forgot password?" on the sign-in page for artists and venues: enter your email, get a link, choose a new password. Added because there was no way to recover a password (first needed when Clementine's staff changed).
+
 ## 2026-11-03
 - [Feature] Videos under Video & Music Samples can be dragged into a new order (grab the ⋮⋮ grip). The one on top is your promo, linked in automatic follow-ups. Adding a first video says so right in the add box.
 - [Change] The profile page now says plainly that the first video under Video & Music Samples is your promo and is linked automatically in automatic follow-ups (a note above the list, a "Promo · sent in follow-ups" tag on the first video, and a line in the follow-ups box).

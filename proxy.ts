@@ -68,6 +68,10 @@ export async function proxy(request: NextRequest) {
     pathname === "/api/log-error" ||
     pathname === "/api/venues/follow-up" ||
     pathname === "/signup" ||
+    // Password reset: a reset link signs the person in, and a venue account's
+    // session must not be bounced to its dashboard before it can set a password.
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
     pathname === "/venues" ||
     pathname === "/venues/signup" ||
     pathname === "/privacy" ||

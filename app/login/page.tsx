@@ -185,6 +185,12 @@ export default function LoginPage() {
             />
           </div>
 
+          <div className="text-right -mt-2">
+            <Link href="/forgot-password" className="text-xs" style={{ color: "#9a9591", textDecoration: "underline" }}>
+              Forgot password?
+            </Link>
+          </div>
+
           {error && (
             <p
               className="text-sm rounded-lg px-3 py-2"
