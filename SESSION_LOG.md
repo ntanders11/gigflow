@@ -694,3 +694,10 @@ Also generated a new Resend API key and updated it in both `.env.local` (local d
 - Automatic follow-ups use the first "video sample" (her Promo), falling back to social-links YouTube; manual pitch emails still use the social-links YouTube — Taylor said leave that. Profile page now explains this and videos can be dragged into order.
 - Foursquare key is in Vercel (Production + Preview) and local `.env.local`; old test keys deleted in Foursquare. Several keys were pasted into chat during setup — tell Taylor not to do that.
 - Left open: Taylor to try the video drag on desktop + phone, run another Discover search and report oddities, save the two keys in a password manager. Parked: calendar "reset my link", iCloud email, Gmail reply detection, legal review, Yelp (rejected on cost).
+
+## 2026-11-13 to 2026-11-17
+- Clementine (venue) lost access after a staff change. Passwords can't be read by anyone (stored hashed), so built Forgot/Reset password for artists and venues (`/forgot-password`, `/reset-password`); sent Clementine a reset email. Not yet confirmed that they signed in.
+- Removed Golden Horse from the pipeline (reservation auto-reply; backup in ~/Downloads/stagereach-deleted-golden-horse-2026-11-17.json). Furioso Vineyards kept. Pipeline is now 303.
+- Taylor's Outlook connection had expired (token expired Nov 13, flagged needs-reconnect Nov 16). She reconnected; reply detection and token scrambling confirmed on. If it drops again, check the Azure app's client-secret expiry.
+- Storage side-question moved to a separate chat, then dismissed.
+- Left open: confirm Clementine signs in; re-subscribe the "StageReach Gigs" Apple Calendar (warning triangle, likely the retired `?uid=` link); watch Outlook for another drop; Safari-style errors "Load failed" / "The string did not match the expected pattern" were logged, keep an eye on them.
