@@ -426,3 +426,6 @@
 ## 2026-07-14
 - [Change] Started the taylorandersonmusic.com website rebuild in its own project (taylor-music-site) — built, tested, and pushed to GitHub; awaiting Vercel setup and domain switch.
 - [Fix in progress] Found why emails have deliverability problems: no domain is verified in the Resend account. Will be fixed alongside the website's domain switch.
+
+## 2026-11-27
+- [Change] The test venue account is now hidden: no one except Taylor (and the test venue's own login) can see it on Discover or its public page. Needs a one-time database step (migration 045) before it goes live.

@@ -1,5 +1,6 @@
 // app/venues/profile/[id]/page.tsx
-import { createServiceClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { canViewVenueProfile } from "@/lib/venues/hidden";
 import { notFound } from "next/navigation";
 import { VenueProfile } from "@/types";
 import RatingsSection from "@/components/ratings/RatingsSection";
@@ -21,6 +22,9 @@ export default async function PublicVenueProfilePage({
     .single();
 
   if (!profile) notFound();
+
+  const { data: { user } } = await (await createClient()).auth.getUser();
+  if (!canViewVenueProfile(profile, user?.id)) notFound();
 
   const p = profile as VenueProfile;
 

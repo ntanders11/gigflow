@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { canViewVenueProfile } from "@/lib/venues/hidden";
 import { normalizeMatchKey } from "@/lib/venues/matching";
 import { geocodeCity } from "@/lib/geocoding";
 import { searchWithFoursquare, looseNameKey } from "@/lib/venues/foursquare";
@@ -60,11 +61,11 @@ type DiscoverResult = {
 // Google/Geoapify results), so callers should kick this off up front and run
 // it concurrently with geocoding + the external place searches rather than
 // waiting until results are in hand.
-async function fetchStageReachProfileMap(): Promise<Map<string, string>> {
+async function fetchStageReachProfileMap(viewerId: string): Promise<Map<string, string>> {
   const service = await createServiceClient();
   const { data: profiles, error } = await service
     .from("venue_profiles")
-    .select("id, venue_name, city")
+    .select("id, venue_name, city, user_id, hidden, visible_to_user_id")
     .not("venue_name", "is", null);
 
   if (error) console.error("fetchStageReachProfileMap: venue_profiles lookup failed", error);
@@ -72,7 +73,7 @@ async function fetchStageReachProfileMap(): Promise<Map<string, string>> {
   if (!profiles || profiles.length === 0) return new Map();
 
   return new Map(
-    profiles.map((p) => [normalizeMatchKey(p.venue_name as string, p.city), p.id as string])
+    profiles.filter((p) => canViewVenueProfile(p, viewerId)).map((p) => [normalizeMatchKey(p.venue_name as string, p.city), p.id as string])
   );
 }
 
@@ -141,7 +142,7 @@ export async function GET(req: NextRequest) {
   // Kicked off now (no dependency on lat/lon or search results) so it runs
   // concurrently with geocoding and the Google/Geoapify searches below,
   // instead of stacking its latency on top of them.
-  const profileMapPromise = fetchStageReachProfileMap();
+  const profileMapPromise = fetchStageReachProfileMap(user.id);
   const ratingsMapPromise = fetchVenueRatingsMap();
 
   const { searchParams } = req.nextUrl;
