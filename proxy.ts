@@ -77,6 +77,9 @@ export async function proxy(request: NextRequest) {
     pathname === "/privacy" ||
     // Printable "sign up on StageReach" flyer for venues — holds only the stagereach.app QR code.
     pathname === "/flyer" ||
+    // Taylor approves or declines a venue claim from an email link; the long random token is the secret.
+    pathname === "/claims/decide" ||
+    pathname === "/api/venue-claims/decide" ||
     pathname === "/terms";
 
   if (!user && !isLoginPage && !isPublicRoute) {

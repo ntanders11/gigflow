@@ -14,6 +14,7 @@ import AddToHomeScreenTip from "@/components/pwa/AddToHomeScreenTip";
 import FeedbackBox from "@/components/feedback/FeedbackBox";
 import TimeZoneField from "@/components/profile/TimeZoneField";
 import ArtistSignupQr from "@/components/venue/ArtistSignupQr";
+import ClaimVenueCard from "@/components/venue/ClaimVenueCard";
 
 const inputStyle = {
   background: "#1e2128",
@@ -280,6 +281,10 @@ export default function VenueProfilePage() {
             instead of competing with the photo up top. */}
         <div className="mt-8" style={{ maxWidth: "260px" }}>
           <RatingsSummaryCard endpoint={`/api/public/venues/${profile.id}/ratings`} viewAllHref="/venue/ratings" />
+        </div>
+
+        <div className="mt-8">
+          <ClaimVenueCard defaultName={profile.venue_name ?? ""} />
         </div>
 
         <div className="mt-8">

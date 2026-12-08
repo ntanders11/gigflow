@@ -66,7 +66,8 @@ async function fetchStageReachProfileMap(viewerId: string): Promise<Map<string, 
   const { data: profiles, error } = await service
     .from("venue_profiles")
     .select("id, venue_name, city, user_id, hidden, visible_to_user_id")
-    .not("venue_name", "is", null);
+    .not("venue_name", "is", null)
+    .not("verified_at", "is", null);
 
   if (error) console.error("fetchStageReachProfileMap: venue_profiles lookup failed", error);
 

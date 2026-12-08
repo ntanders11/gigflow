@@ -701,3 +701,6 @@ Also generated a new Resend API key and updated it in both `.env.local` (local d
 - Taylor's Outlook connection had expired (token expired Nov 13, flagged needs-reconnect Nov 16). She reconnected; reply detection and token scrambling confirmed on. If it drops again, check the Azure app's client-secret expiry.
 - Storage side-question moved to a separate chat, then dismissed.
 - Left open: confirm Clementine signs in; re-subscribe the "StageReach Gigs" Apple Calendar (warning triangle, likely the retired `?uid=` link); watch Outlook for another drop; Safari-style errors "Load failed" / "The string did not match the expected pattern" were logged, keep an eye on them.
+
+## 2026-12-08
+- Clementine meeting (Dec 7) went well: they'll email their musicians and post a QR code; no features or dates promised. Taylor chose to build the claim-your-venue flow: later claiming, looser name matching, and verification (email-domain match auto-approves, otherwise Taylor approves by email link). Built and tested; migration 046 pending, nothing pushed yet.

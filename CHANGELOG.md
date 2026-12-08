@@ -429,3 +429,7 @@
 
 ## 2026-11-27
 - [Change] The test venue account is now hidden: no one except Taylor (and the test venue's own login) can see it on Discover or its public page. Needs a one-time database step (migration 045) before it goes live.
+
+## 2026-12-08
+- [Feature] Venues can now claim their listing from their profile page, with spelling-tolerant search. Claims are approved automatically when the venue's email matches its website, otherwise Taylor approves with one tap from an email. Artists' saved entries only link to a venue once it's verified.
+- [Change] Calendar page: the booked-gigs list now shows upcoming gigs first (soonest on top), with past gigs tucked into a "Past gigs" dropdown below.

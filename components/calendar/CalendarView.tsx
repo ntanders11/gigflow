@@ -67,6 +67,43 @@ export default function CalendarView({
 
   const venuesWithDate = bookedVenues.filter((v) => v.follow_up_date);
   const venuesWithoutDate = bookedVenues.filter((v) => !v.follow_up_date);
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const upcomingBooked = bookedVenues
+    .filter((v) => !v.follow_up_date || v.follow_up_date >= todayStr)
+    .sort((x, y) => (x.follow_up_date ?? "9999").localeCompare(y.follow_up_date ?? "9999"));
+  const pastBooked = bookedVenues
+    .filter((v) => v.follow_up_date && v.follow_up_date < todayStr)
+    .sort((x, y) => (y.follow_up_date as string).localeCompare(x.follow_up_date as string));
+
+  function renderBookedRow(venue: Venue, isLast: boolean, isPast: boolean) {
+    return (
+      <div
+        key={venue.id}
+        className="flex items-center gap-4 px-5 py-4"
+        style={{
+          backgroundColor: "#16181c",
+          borderBottom: isLast ? "none" : "1px solid rgba(255,255,255,0.05)",
+          borderLeft: `3px solid ${isPast ? "#5e5c58" : "#4caf7d"}`,
+          opacity: isPast ? 0.75 : 1,
+        }}
+      >
+        <div className="flex-1 min-w-0">
+          <Link href={`/venues/${venue.id}`}>
+            <p className="text-sm font-medium truncate" style={{ color: "#F4E8D2" }}>
+              {venue.name}
+            </p>
+          </Link>
+          <p className="text-xs" style={{ color: "#9a9591" }}>
+            {venue.follow_up_date
+              ? format(new Date(venue.follow_up_date + "T12:00:00"), "EEEE, MMMM d, yyyy")
+              : "No date set — add a Gig Date in the venue detail"}
+            {venue.city ? ` · ${venue.city}` : ""}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
 
   function venuesOnDay(day: Date) {
     return venuesWithDate.filter((v) =>
@@ -338,52 +375,38 @@ export default function CalendarView({
         <AddToCalendarButton subscriptionUrl={subscriptionUrl} />
       </div>
 
-      {/* Booked gigs list */}
+      {/* Booked gigs list — upcoming (and undated) first; past ones tucked into a dropdown. */}
       <div className="mt-8">
         <h3 className="text-sm font-semibold uppercase tracking-widest mb-4" style={{ color: "#9a9591" }}>
-          All Booked Gigs
+          Upcoming Booked Gigs
         </h3>
         <div
           className="rounded-xl overflow-hidden"
           style={{ border: "1px solid rgba(255,255,255,0.07)" }}
         >
-          {bookedVenues.length === 0 ? (
+          {upcomingBooked.length === 0 ? (
             <div className="px-5 py-8 text-center">
               <p className="text-sm" style={{ color: "#5e5c58" }}>
-                No booked gigs yet. Move a venue to &quot;Booked&quot; in your pipeline.
+                {bookedVenues.length === 0
+                  ? "No booked gigs yet. Move a venue to \"Booked\" in your pipeline."
+                  : "No upcoming gigs."}
               </p>
             </div>
           ) : (
-            bookedVenues.map((venue, idx) => {
-              const isLast = idx === bookedVenues.length - 1;
-              return (
-                <div
-                  key={`${venue.id}-${idx}`}
-                  className="flex items-center gap-4 px-5 py-4"
-                  style={{
-                    backgroundColor: "#16181c",
-                    borderBottom: isLast ? "none" : "1px solid rgba(255,255,255,0.05)",
-                    borderLeft: "3px solid #4caf7d",
-                  }}
-                >
-                  <div className="flex-1 min-w-0">
-                    <Link href={`/venues/${venue.id}`}>
-                      <p className="text-sm font-medium truncate" style={{ color: "#F4E8D2" }}>
-                        {venue.name}
-                      </p>
-                    </Link>
-                    <p className="text-xs" style={{ color: "#9a9591" }}>
-                      {venue.follow_up_date
-                        ? format(new Date(venue.follow_up_date + "T12:00:00"), "EEEE, MMMM d, yyyy")
-                        : "No date set — add a Gig Date in the venue detail"}
-                      {venue.city ? ` · ${venue.city}` : ""}
-                    </p>
-                  </div>
-                </div>
-              );
-            })
+            upcomingBooked.map((venue, idx) => renderBookedRow(venue, idx === upcomingBooked.length - 1, false))
           )}
         </div>
+
+        {pastBooked.length > 0 && (
+          <details className="mt-4">
+            <summary className="cursor-pointer text-sm font-medium" style={{ color: "#9a9591" }}>
+              Past gigs ({pastBooked.length})
+            </summary>
+            <div className="rounded-xl overflow-hidden mt-3" style={{ border: "1px solid rgba(255,255,255,0.07)" }}>
+              {pastBooked.map((venue, idx) => renderBookedRow(venue, idx === pastBooked.length - 1, true))}
+            </div>
+          </details>
+        )}
         {venuesWithoutDate.length > 0 && (
           <p className="text-xs mt-3" style={{ color: "#5e5c58" }}>
             {venuesWithoutDate.length} booked venue{venuesWithoutDate.length > 1 ? "s" : ""} without a date — open the venue and set a Gig Date to show it on the calendar.
