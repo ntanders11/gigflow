@@ -68,3 +68,19 @@ export function blockedSendError(
   if (blockedBy === myRole) return "You've blocked this conversation. Unblock it to send messages.";
   return "You can't send messages in this conversation.";
 }
+
+// An artist gets one introduction; the venue's reply opens the conversation.
+export type IntroState = "not_started" | "waiting" | "open";
+
+export function introState(hasVenueMessage: boolean, hasArtistMessage: boolean): IntroState {
+  if (hasVenueMessage) return "open";
+  return hasArtistMessage ? "waiting" : "not_started";
+}
+
+export const WAITING_FOR_REPLY = "Waiting for a reply. You can send more once the venue answers.";
+
+export function artistSendError(state: IntroState, hasAttachment: boolean): string | null {
+  if (state === "open") return null;
+  if (state === "waiting") return WAITING_FOR_REPLY;
+  return hasAttachment ? "You can attach files once the venue replies." : null;
+}

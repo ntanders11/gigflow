@@ -7,6 +7,8 @@ import {
   validateAttachmentDeclaration,
   sniffAttachmentType,
   blockedSendError,
+  introState,
+  artistSendError,
 } from "@/lib/messages/rules";
 
 describe("sanitizeFileName", () => {
@@ -99,5 +101,20 @@ describe("blockedSendError", () => {
     const msg = blockedSendError("venue", "artist");
     expect(msg).toBeTruthy();
     expect(msg).not.toMatch(/blocked/i);
+  });
+});
+
+describe("artist introductions", () => {
+  it("works out where an introduction stands", () => {
+    expect(introState(false, false)).toBe("not_started");
+    expect(introState(false, true)).toBe("waiting");
+    expect(introState(true, false)).toBe("open");
+    expect(introState(true, true)).toBe("open");
+  });
+  it("limits the artist until the venue replies", () => {
+    expect(artistSendError("not_started", false)).toBeNull();
+    expect(artistSendError("not_started", true)).toBe("You can attach files once the venue replies.");
+    expect(artistSendError("waiting", false)).toBe("Waiting for a reply. You can send more once the venue answers.");
+    expect(artistSendError("open", true)).toBeNull();
   });
 });
