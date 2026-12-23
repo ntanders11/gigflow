@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getParticipant, loadOwnConversation } from "@/lib/messages/access";
-import { MESSAGE_BUCKET, blockedSendError, sanitizeFileName, validateAttachmentDeclaration } from "@/lib/messages/rules";
+import { loadIntroState } from "@/lib/messages/intro";
+import { MESSAGE_BUCKET, artistSendError, blockedSendError, sanitizeFileName, validateAttachmentDeclaration } from "@/lib/messages/rules";
 
 // Step 1 of attaching a file: validate what the browser says it's about
 // to upload and hand back a one-time signed upload URL token. Files go
@@ -25,6 +26,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const blocked = blockedSendError(conversation.blocked_by, participant.role);
   if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
+
+  if (participant.role === "artist") {
+    const refusal = artistSendError(await loadIntroState(service, conversation.id), true);
+    if (refusal) return NextResponse.json({ error: refusal }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => ({}));
   const check = validateAttachmentDeclaration(String(body.type ?? ""), Number(body.size));

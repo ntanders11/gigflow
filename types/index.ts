@@ -436,5 +436,6 @@ export interface ThreadView {
   conversation: ConversationView;
   messages: MessageView[];
   blocked_by_me: boolean;
+  intro: "not_started" | "waiting" | "open";
   booking: { date: string; status: string } | null;
 }

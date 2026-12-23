@@ -4,11 +4,14 @@ import {
   ALLOWED_ATTACHMENT_TYPES,
   MAX_ATTACHMENT_BYTES,
   MESSAGE_BUCKET,
+  WAITING_FOR_REPLY,
+  artistSendError,
   blockedSendError,
   sniffAttachmentType,
   validateMessageInput,
 } from "@/lib/messages/rules";
 import { ConversationRow, Participant } from "@/lib/messages/access";
+import { loadIntroState } from "@/lib/messages/intro";
 import { notifyNewMessage } from "@/lib/messages/notify";
 
 export type AttachmentInput = { path: string; name: string; type: string; size: number };
@@ -59,6 +62,26 @@ export async function sendMessage(
     };
   }
 
+  // Before the venue replies, an artist gets exactly one message. The claim is
+  // a single conditional update, so two quick sends can't both get through.
+  let isIntro = false;
+  if (participant.role === "artist") {
+    const state = await loadIntroState(service, conversation.id);
+    if (state !== "open") {
+      const refusal = artistSendError(state, !!attachment);
+      if (refusal) return { ok: false, status: 403, error: refusal };
+      const { data: claimed, error: claimError } = await service
+        .from("conversations")
+        .update({ intro_sent_at: new Date().toISOString() })
+        .eq("id", conversation.id)
+        .is("intro_sent_at", null)
+        .select("id");
+      if (claimError) return { ok: false, status: 500, error: "Couldn't send that message." };
+      if (!claimed?.length) return { ok: false, status: 403, error: WAITING_FOR_REPLY };
+      isIntro = true;
+    }
+  }
+
   const { data: inserted, error } = await service
     .from("messages")
     .insert({
@@ -73,7 +96,10 @@ export async function sendMessage(
     })
     .select("id")
     .single();
-  if (error || !inserted) return { ok: false, status: 500, error: error?.message ?? "Couldn't send that message." };
+  if (error || !inserted) {
+    if (isIntro) await service.from("conversations").update({ intro_sent_at: null }).eq("id", conversation.id);
+    return { ok: false, status: 500, error: error?.message ?? "Couldn't send that message." };
+  }
 
   await service
     .from("conversations")
@@ -94,6 +120,7 @@ export async function sendMessage(
     senderRole: participant.role,
     preview: text.body ? (text.body.length > 100 ? text.body.slice(0, 100) + "…" : text.body) : "Sent an attachment",
     emailFirstUnread: (count ?? 0) === 0,
+    isIntro,
   });
 
   return { ok: true, messageId: inserted.id as string };

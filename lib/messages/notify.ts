@@ -13,10 +13,11 @@ export async function notifyNewMessage(
     senderRole: "artist" | "venue";
     preview: string;
     emailFirstUnread: boolean;
+    isIntro?: boolean;
   }
 ): Promise<void> {
   try {
-    const { conversation, senderRole, preview, emailFirstUnread } = params;
+    const { conversation, senderRole, preview, emailFirstUnread, isIntro = false } = params;
     let recipientUserId: string | null = null;
     let senderName = "Someone";
     let link = "";
@@ -38,12 +39,12 @@ export async function notifyNewMessage(
     await createNotification(service, {
       userId: recipientUserId,
       type: "message_received",
-      title: `New message from ${senderName}`,
+      title: isIntro ? `Introduction from ${senderName}` : `New message from ${senderName}`,
       body: preview,
       link,
     });
 
-    if (emailFirstUnread) await sendNewMessageEmail(service, recipientUserId, senderName, link);
+    if (emailFirstUnread) await sendNewMessageEmail(service, recipientUserId, senderName, link, isIntro);
   } catch (err) {
     console.error("notifyNewMessage failed", err);
   }

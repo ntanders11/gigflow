@@ -1,6 +1,7 @@
 // lib/messages/threads.ts
 import { SupabaseClient } from "@supabase/supabase-js";
 import { MESSAGE_BUCKET } from "@/lib/messages/rules";
+import { loadIntroState } from "@/lib/messages/intro";
 import { ConversationRow, Participant } from "@/lib/messages/access";
 import { ConversationView, MessageView, ThreadView } from "@/types";
 
@@ -152,6 +153,7 @@ export async function buildThread(
   return {
     conversation: { ...view, unread_count: 0 },
     messages,
+    intro: await loadIntroState(service, conversation.id),
     blocked_by_me: conversation.blocked_by === participant.role,
     booking: booking ? { date: booking.date as string, status: booking.status as string } : null,
   };

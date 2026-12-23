@@ -20,7 +20,8 @@ export async function sendNewMessageEmail(
   service: SupabaseClient,
   recipientUserId: string,
   senderName: string,
-  link: string
+  link: string,
+  isIntro = false
 ): Promise<void> {
   const { data: profile, error } = await service
     .from("profiles")
@@ -32,9 +33,10 @@ export async function sendNewMessageEmail(
 
   const safeName = senderName.replace(/[\r\n]+/g, " ").trim().slice(0, 80);
   const base = (process.env.NEXT_PUBLIC_APP_URL ?? "").trim().replace(/\/$/, "");
+  const headline = `${safeName} sent you ${isIntro ? "an introduction" : "a message"} on StageReach`;
   await sendSystemEmail(
     profile.email as string,
-    `${safeName} sent you a message on StageReach`,
-    `${safeName} sent you a message on StageReach. Open it here: ${base}${link}\n\nYou can turn these emails off from your profile page.`
+    headline,
+    `${headline}. Open it here: ${base}${link}${isIntro ? "\n\nReply to start chatting." : ""}\n\nYou can turn these emails off from your profile page.`
   );
 }
