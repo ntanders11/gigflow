@@ -183,7 +183,7 @@ export default function MessagesView({
             <p className="text-xs" style={{ color: "#9a9591" }}>
               {role === "venue"
                 ? "Open an artist's profile and tap Message to start a conversation."
-                : "When a venue messages you, the conversation will show up here."}
+                : "Send an introduction from a venue's StageReach page, or wait for a venue to message you."}
             </p>
           </div>
         ) : (
@@ -310,8 +310,13 @@ export default function MessagesView({
                 <p className="text-xs text-center py-2" style={{ color: "#9a9591" }}>
                   {thread.blocked_by_me ? "You've blocked this conversation. Unblock it from the ⋯ menu to send messages." : "You can't send messages in this conversation."}
                 </p>
+              ) : role === "artist" && thread.intro === "waiting" ? (
+                <p className="text-xs text-center py-2" style={{ color: "#9a9591" }}>Waiting for a reply</p>
               ) : (
                 <>
+                  {role === "venue" && thread.intro === "waiting" && (
+                    <p className="text-xs mb-2" style={{ color: "#D4A64F" }}>Introduction. Reply to start chatting.</p>
+                  )}
                   {file && (
                     <div className="flex items-center gap-2 text-xs mb-2" style={{ color: "#F4E8D2" }}>
                       <span className="truncate">📎 {file.name} ({fmtSize(file.size)})</span>
@@ -326,6 +331,7 @@ export default function MessagesView({
                       className="hidden"
                       onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
                     />
+                    {!(role === "artist" && thread.intro === "not_started") && (
                     <button
                       onClick={() => fileInputRef.current?.click()}
                       className="shrink-0 rounded-lg px-3 py-2 text-lg"
@@ -334,6 +340,7 @@ export default function MessagesView({
                     >
                       📎
                     </button>
+                    )}
                     <textarea
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}

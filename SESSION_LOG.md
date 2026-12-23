@@ -704,3 +704,12 @@ Also generated a new Resend API key and updated it in both `.env.local` (local d
 
 ## 2026-12-08
 - Clementine meeting (Dec 7) went well: they'll email their musicians and post a QR code; no features or dates promised. Taylor chose to build the claim-your-venue flow: later claiming, looser name matching, and verification (email-domain match auto-approves, otherwise Taylor approves by email link). Built and tested; migration 046 pending, nothing pushed yet.
+
+## 2026-12-09
+- Supabase ran out of its disk allowance and the database stopped responding; restarting the project fixed it. Upgrade to the paid plan only if it happens again.
+
+## 2026-12-22
+- Seven artists had connected Gmail without ticking Google's "send email" box, so sending failed. Fixed the connect step, marked those seven to reconnect, emailed each once, and added a notice on their Overview.
+
+## 2026-12-23
+- Taylor asked for artists to be able to contact venues without being able to flood them. Decided: one introduction, and the venue's reply opens the conversation (no Accept button, no retry). Built on a branch; migration 047 must be run before it goes live.

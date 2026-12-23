@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { VenueProfile } from "@/types";
 import RatingsSection from "@/components/ratings/RatingsSection";
 import { equipmentLabel } from "@/lib/venues/equipment";
+import IntroduceToVenue from "@/components/messages/IntroduceToVenue";
+import { getParticipant } from "@/lib/messages/access";
+import { loadIntroState } from "@/lib/messages/intro";
 
 export default async function PublicVenueProfilePage({
   params,
@@ -23,10 +26,28 @@ export default async function PublicVenueProfilePage({
 
   if (!profile) notFound();
 
-  const { data: { user } } = await (await createClient()).auth.getUser();
+  const session = await createClient();
+  const { data: { user } } = await session.auth.getUser();
   if (!canViewVenueProfile(profile, user?.id)) notFound();
 
   const p = profile as VenueProfile;
+
+  // Only artists can introduce themselves, and only to verified venues.
+  let intro: { conversationId: string | null; blocked: boolean; state: Awaited<ReturnType<typeof loadIntroState>> } | null = null;
+  const participant = user ? await getParticipant(session, user.id) : null;
+  if (participant?.role === "artist" && profile.verified_at) {
+    const { data: conversation } = await supabase
+      .from("conversations")
+      .select("id, blocked_by")
+      .eq("venue_profile_id", id)
+      .eq("artist_user_id", participant.userId)
+      .maybeSingle();
+    intro = {
+      conversationId: conversation?.id ?? null,
+      blocked: !!conversation?.blocked_by,
+      state: conversation ? await loadIntroState(supabase, conversation.id) : "not_started",
+    };
+  }
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#0E0E10" }}>
@@ -49,6 +70,21 @@ export default async function PublicVenueProfilePage({
             </p>
           </div>
         </div>
+
+        {intro && (
+          <div className="mb-6">
+            {intro.blocked ? (
+              <p className="text-sm" style={{ color: "#9a9591" }}>You can&apos;t send messages in this conversation.</p>
+            ) : (
+              <IntroduceToVenue
+                venueProfileId={id}
+                venueName={p.venue_name ?? "this venue"}
+                state={intro.state}
+                conversationId={intro.conversationId}
+              />
+            )}
+          </div>
+        )}
 
         {p.description && (
           <p className="text-sm mb-6" style={{ color: "#F4E8D2" }}>{p.description}</p>

@@ -282,6 +282,11 @@ export default function VenueDetail({ venue: initialVenue, interactions: initial
               ⭐ On StageReach
             </span>
           )}
+          {venue.venue_profile_id && (
+            <Link href={`/venues/profile/${venue.venue_profile_id}`} className="text-xs underline" style={{ color: "#D4A64F" }}>
+              View their page
+            </Link>
+          )}
           <span className={cn("text-xs px-2 py-1 rounded-full font-medium", STAGE_COLORS[venue.stage])}>
             {STAGES.find((s) => s.key === venue.stage)?.label}
           </span>

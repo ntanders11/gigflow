@@ -1,5 +1,8 @@
 # StageReach Changelog
 
+## 2026-12-23
+- [Feature] Artists can send a venue on StageReach one introduction. If the venue replies, you can both message freely; until then nothing more can be sent. Artists with that venue in their pipeline also get a "View their page" link.
+
 ## 2026-11-13
 - [Feature] "Forgot password?" on the sign-in page for artists and venues: enter your email, get a link, choose a new password. Added because there was no way to recover a password (first needed when Clementine's staff changed).
 
