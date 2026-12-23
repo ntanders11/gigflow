@@ -271,6 +271,13 @@ export default function VenueDetail({ venue: initialVenue, interactions: initial
               <button onClick={clearReminder} className="underline" style={{ color: "#9a9591" }}>Clear</button>
             </p>
           )}
+          {venue.venue_profile_id && (
+            <p className="text-xs mt-2">
+              <Link href={`/venues/profile/${venue.venue_profile_id}`} className="underline" style={{ color: "#D4A64F" }}>
+                View their StageReach page
+              </Link>
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {venue.venue_profile_id && (
@@ -281,11 +288,6 @@ export default function VenueDetail({ venue: initialVenue, interactions: initial
             >
               ⭐ On StageReach
             </span>
-          )}
-          {venue.venue_profile_id && (
-            <Link href={`/venues/profile/${venue.venue_profile_id}`} className="text-xs underline" style={{ color: "#D4A64F" }}>
-              View their page
-            </Link>
           )}
           <span className={cn("text-xs px-2 py-1 rounded-full font-medium", STAGE_COLORS[venue.stage])}>
             {STAGES.find((s) => s.key === venue.stage)?.label}
