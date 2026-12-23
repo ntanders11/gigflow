@@ -2,7 +2,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import * as gmail from "@/lib/email/gmail";
 import * as outlook from "@/lib/email/outlook";
 import { TokenRefreshError } from "@/lib/email/errors";
-import { BLOCKED_MESSAGES, decideSend, pickConnection, type BlockedCode, type ConnectionStatusInfo } from "@/lib/email/send-rules";
+import { BLOCKED_MESSAGES, decideSend, isMissingPermissionError, pickConnection, type BlockedCode, type ConnectionStatusInfo } from "@/lib/email/send-rules";
 import { decryptToken } from "@/lib/security/token-crypto";
 
 // Re-exported so existing imports (e.g. the diagnostics route) keep working.
@@ -87,7 +87,7 @@ async function sendViaConnection(
     return { success: true, providerMessageId: result.providerMessageId, authFailure: false };
   }
 
-  return { success: false, providerMessageId: null, authFailure: result.status === 401, error: result.error };
+  return { success: false, providerMessageId: null, authFailure: result.status === 401 || isMissingPermissionError(result.status, result.error), error: result.error };
 }
 
 // Sends only through the artist's own connected Gmail/Outlook. There is no

@@ -67,6 +67,7 @@ export default function ConnectEmailButton() {
             </div>
             <p className="text-xs mb-4" style={{ color: "#9a9591" }}>
               Pick the one you use. Pitch and follow-up emails will send from that address.
+              For Gmail, check the box &ldquo;Send email on your behalf&rdquo; on Google&apos;s screen.
             </p>
 
             <div className="space-y-2">

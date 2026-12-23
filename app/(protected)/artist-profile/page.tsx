@@ -197,7 +197,13 @@ export default function ArtistProfilePage() {
         window.location.replace(`/onboarding?error=${encodeURIComponent(error)}`);
         return;
       }
-      setConnectBanner({ type: "error", message: "Couldn't connect — please try again." });
+      setConnectBanner({
+        type: "error",
+        message:
+          error === "missing_send_permission"
+            ? "Gmail connected without permission to send. Tap Connect email again and check the box \"Send email on your behalf\"."
+            : "Couldn't connect — please try again.",
+      });
       window.history.replaceState({}, "", "/artist-profile");
     }
   }, []);

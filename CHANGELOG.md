@@ -433,3 +433,6 @@
 ## 2026-12-08
 - [Feature] Venues can now claim their listing from their profile page, with spelling-tolerant search. Claims are approved automatically when the venue's email matches its website, otherwise Taylor approves with one tap from an email. Artists' saved entries only link to a venue once it's verified.
 - [Change] Calendar page: the booked-gigs list now shows upcoming gigs first (soonest on top), with past gigs tucked into a "Past gigs" dropdown below.
+
+## 2026-12-22
+- [Fix] Gmail could show as connected even when the "send email" box was left unchecked on Google's screen, so every send failed. Connecting now requires that permission, the screens say which box to check, and a refused send now asks the artist to reconnect.

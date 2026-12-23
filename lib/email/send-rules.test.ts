@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { decideSend, canSendEmail, pickConnection } from "@/lib/email/send-rules";
+import { decideSend, canSendEmail, pickConnection, hasGmailSendScope, isMissingPermissionError } from "@/lib/email/send-rules";
 
 const gmailActive = { provider: "gmail", status: "active" as const, updated_at: "2026-10-01T00:00:00Z" };
 const outlookActive = { provider: "outlook", status: "active" as const, updated_at: "2026-10-10T00:00:00Z" };
@@ -36,5 +36,25 @@ describe("canSendEmail", () => {
 describe("pickConnection", () => {
   it("returns null for no connections", () => {
     expect(pickConnection([])).toBeNull();
+  });
+});
+
+describe("hasGmailSendScope", () => {
+  it("accepts a grant that includes send", () => {
+    expect(hasGmailSendScope("openid https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email")).toBe(true);
+  });
+  it("rejects a grant where the send box was left unchecked", () => {
+    expect(hasGmailSendScope("https://www.googleapis.com/auth/userinfo.email openid")).toBe(false);
+    expect(hasGmailSendScope(undefined)).toBe(false);
+  });
+});
+
+describe("isMissingPermissionError", () => {
+  it("spots Google refusing for lack of permission", () => {
+    expect(isMissingPermissionError(403, '{"error":{"message":"Request had insufficient authentication scopes."}}')).toBe(true);
+  });
+  it("ignores other 403s such as rate limits", () => {
+    expect(isMissingPermissionError(403, "User-rate limit exceeded")).toBe(false);
+    expect(isMissingPermissionError(500, "insufficient authentication scopes")).toBe(false);
   });
 });

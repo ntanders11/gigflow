@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { exchangeCode, fetchConnectedEmail, GMAIL_SCOPES } from "@/lib/email/gmail";
+import { hasGmailSendScope } from "@/lib/email/send-rules";
 import { encryptToken } from "@/lib/security/token-crypto";
 
 export async function GET(req: NextRequest) {
@@ -32,6 +33,11 @@ export async function GET(req: NextRequest) {
     const url = new URL("/artist-profile?error=token_failed", req.url);
     if (message) url.searchParams.set("reason", message);
     return NextResponse.redirect(url);
+  }
+
+  // Without this, the connection looks fine but every send fails.
+  if (!hasGmailSendScope(tokens.scope)) {
+    return NextResponse.redirect(new URL("/artist-profile?error=missing_send_permission", req.url));
   }
 
   if (!tokens.refresh_token) {

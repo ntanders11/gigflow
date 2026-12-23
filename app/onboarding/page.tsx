@@ -89,7 +89,11 @@ export default function OnboardingPage() {
     if (error) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of a post-redirect URL param, same justified pattern already used in app/(protected)/artist-profile/page.tsx
       setStep(5);
-      setEmailConnectError("That didn't work — you can try again, or connect later from your profile.");
+      setEmailConnectError(
+        error === "missing_send_permission"
+          ? "Gmail didn't get permission to send. Tap Connect Gmail again and check the box \"Send email on your behalf\"."
+          : "That didn't work — you can try again, or connect later from your profile."
+      );
       window.history.replaceState({}, "", "/onboarding");
     }
   }, []);
@@ -492,6 +496,7 @@ export default function OnboardingPage() {
             <h2 className="text-base font-semibold mb-1" style={{ color: "#F4E8D2" }}>Connect your email</h2>
             <p className="text-xs mb-5" style={{ color: "#9a9591" }}>
               Pitch and follow-up emails will send from your own address instead of a shared one. Takes about a minute.
+              Using Gmail? On Google&apos;s screen, check the box &ldquo;Send email on your behalf&rdquo;.
             </p>
 
             {emailConnectError && (

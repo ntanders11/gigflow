@@ -50,3 +50,13 @@ export function decideSend<T extends ConnectionStatusInfo>(connections: T[]): Se
 export function canSendEmail(connections: { status: string }[]): boolean {
   return connections.some((c) => c.status === "active");
 }
+
+// Google lets people untick individual permissions on its consent screen, so a
+// Gmail connection can succeed without the right to send. Check what was granted.
+export function hasGmailSendScope(scope: string | null | undefined): boolean {
+  return (scope ?? "").split(/\s+/).includes("https://www.googleapis.com/auth/gmail.send");
+}
+
+export function isMissingPermissionError(status: number, body: string): boolean {
+  return status === 403 && /insufficient (authentication scopes|permission)|ACCESS_TOKEN_SCOPE_INSUFFICIENT/i.test(body);
+}
