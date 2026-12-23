@@ -119,6 +119,16 @@ export default async function DashboardPage() {
     console.error("dashboard: unread messages lookup failed", err);
   }
 
+  // Shown while the artist's only email connection is broken; clears itself on reconnect.
+  const { data: emailConnections, error: emailConnectionsError } = await supabase
+    .from("email_connections")
+    .select("provider, status")
+    .eq("user_id", user.id);
+  if (emailConnectionsError) console.error("dashboard: email connection lookup failed", emailConnectionsError.message);
+  const brokenConnection = (emailConnections ?? []).some((c) => c.status === "active")
+    ? undefined
+    : (emailConnections ?? []).find((c) => c.status === "needs_reconnect");
+
   // Aggregate stats
   const totalVenues = allVenues.length;
   const bookedCount      = allVenues.filter((v) => v.stage === "booked").length;
@@ -269,6 +279,28 @@ export default async function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      {brokenConnection && (
+        <Link
+          href="/artist-profile"
+          className="block mb-6 max-w-6xl rounded-xl p-4 transition-all hover:brightness-125"
+          style={{
+            backgroundColor: "rgba(212,166,79,0.1)",
+            border: "1px solid rgba(212,166,79,0.35)",
+            borderLeft: "3px solid #D4A64F",
+          }}
+        >
+          <p className="text-sm font-semibold mb-1" style={{ color: "#D4A64F" }}>
+            Your email needs to be reconnected
+          </p>
+          <p className="text-sm" style={{ color: "#F4E8D2" }}>
+            StageReach can&apos;t send your emails right now. Tap here, then tap Reconnect
+            {brokenConnection.provider === "gmail"
+              ? " and check the box \u201CSend email on your behalf\u201D on Google\u2019s screen."
+              : "."}
+          </p>
+        </Link>
+      )}
 
       {/* Follow-up alert banner */}
       {needsAttention.length > 0 && (

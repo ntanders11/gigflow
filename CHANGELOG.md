@@ -436,3 +436,4 @@
 
 ## 2026-12-22
 - [Fix] Gmail could show as connected even when the "send email" box was left unchecked on Google's screen, so every send failed. Connecting now requires that permission, the screens say which box to check, and a refused send now asks the artist to reconnect.
+- [Feature] The artist Overview now shows a notice when their email needs reconnecting; it disappears once fixed.
